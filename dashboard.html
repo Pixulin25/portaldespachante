@@ -932,13 +932,31 @@ async function verificarRetornoPagamento() {
 const { createClient } = supabase;
 const sb = createClient(
   'https://ofutxldgzocvfjcjemlk.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mdXR4bGRnem9jdmZqY2plbWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMjI4OTQsImV4cCI6MjEwMDU5ODg5NH0.XmmfRPwOy4ZxW4OmHyNeYQY3SRIs2wLu-b3suLKV2XA'
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mdXR4bGRnem9jdmZqY2plbWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMjI4OTQsImV4cCI6MjEwMDU5ODg5NH0.XmmfRPwOy4ZxW4OmHyNeYQY3SRIs2wLu-b3suLKV2XA', { auth: { lock: async (name, acquireTimeout, fn) => await fn() } }
 );
+
+// Evita travar após muito tempo parado: sem trava entre abas + limite de tempo na leitura da sessão
+function limparSessaoLocal() {
+  try { Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+}
+async function getSessaoSegura() {
+  try {
+    const r = await Promise.race([
+      sb.auth.getSession(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 5000))
+    ]);
+    return (r && r.data && r.data.session) || null;
+  } catch (e) {
+    limparSessaoLocal();
+    return null;
+  }
+}
+
 
 let perfilUsuario = null;
 
 async function carregarPerfil() {
-  const { data: { session } } = await sb.auth.getSession();
+  const session = await getSessaoSegura();
   if (!session) { window.location.href = 'login.html'; return; }
   const { data: perfil } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
   perfilUsuario = perfil;

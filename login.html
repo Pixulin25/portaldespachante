@@ -98,12 +98,12 @@
     
 
   <div class="card">
-    <div class="tabs">
+    <div class="tabs" id="tabs">
       <button class="tab active" onclick="switchTab('login')">Entrar</button>
       <button class="tab" onclick="switchTab('cadastro')">Criar Conta</button>
     </div>
 
-    <div class="social-btns">
+    <div class="social-btns" id="social-btns">
       <button class="social-btn" onclick="loginGoogle()">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -116,7 +116,7 @@
      
     </div>
 
-    <div class="divider">ou acesse com e-mail</div>
+    <div class="divider" id="divider">ou acesse com e-mail</div>
 
     <!-- LOGIN -->
     <div class="form-panel active" id="panel-login">
@@ -192,6 +192,31 @@
         Criar Conta
       </button>
     </div>
+
+    <!-- NOVA SENHA (link de recuperação) -->
+    <div class="form-panel" id="panel-recovery">
+      <p style="font-size:11px;margin-bottom:10px">Defina uma nova senha para a sua conta.</p>
+      <div class="form-row">
+        <label>Nova Senha</label>
+        <div class="input-wrap">
+          <input type="password" id="rec-senha" placeholder="Mín. 8 caracteres" />
+          <button class="toggle-pw" onclick="togglePw('rec-senha',this)" tabindex="-1">👁</button>
+        </div>
+        <div class="field-error" id="err-rec-senha">A senha deve ter ao menos 8 caracteres.</div>
+      </div>
+      <div class="form-row">
+        <label>Confirmar Nova Senha</label>
+        <div class="input-wrap">
+          <input type="password" id="rec-confirma" placeholder="Repita a nova senha" />
+          <button class="toggle-pw" onclick="togglePw('rec-confirma',this)" tabindex="-1">👁</button>
+        </div>
+        <div class="field-error" id="err-rec-confirma">As senhas não coincidem.</div>
+      </div>
+      <button class="btn-submit" id="btn-recovery" onclick="salvarNovaSenha()">
+        <span class="spinner" id="spin-recovery"></span>
+        Salvar Nova Senha
+      </button>
+    </div>
   </div>
 
   <div class="back-link"><a href="index.html">← Voltar ao site</a></div>
@@ -223,8 +248,23 @@ async function getSessaoSegura() {
 }
 
 
+    // Link de recuperação de senha: mostrar formulário de nova senha
+    function mostrarNovaSenha() {
+      document.getElementById('tabs').style.display = 'none';
+      document.getElementById('social-btns').style.display = 'none';
+      document.getElementById('divider').style.display = 'none';
+      document.getElementById('panel-login').classList.remove('active');
+      document.getElementById('panel-cadastro').classList.remove('active');
+      document.getElementById('panel-recovery').classList.add('active');
+    }
+    const emRecuperacao = window.location.hash.includes('type=recovery');
+    sb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') mostrarNovaSenha();
+    });
+
         // Verificar se já está logado
     (async () => {
+      if (emRecuperacao) { mostrarNovaSenha(); return; }
       const params = new URLSearchParams(window.location.search);
       if (params.get('erro') === 'confirme-email') {
         showToast('⚠️ Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.', 'err');
@@ -349,6 +389,24 @@ async function getSessaoSegura() {
         options: { redirectTo: window.location.origin + '/dashboard.html' }
       });
       if (error) showToast('❌ Erro ao conectar com Google', 'err');
+    }
+
+    async function salvarNovaSenha() {
+      const senha = document.getElementById('rec-senha').value;
+      const confirma = document.getElementById('rec-confirma').value;
+      setError('rec-senha', senha.length < 8);
+      setError('rec-confirma', senha !== confirma || !confirma);
+      if (senha.length < 8 || senha !== confirma) return;
+      setLoading('btn-recovery','spin-recovery',true);
+      const { error } = await sb.auth.updateUser({ password: senha });
+      setLoading('btn-recovery','spin-recovery',false);
+      if (error) {
+        showToast('❌ ' + error.message, 'err');
+      } else {
+        showToast('✅ Senha alterada com sucesso!', 'ok');
+        history.replaceState(null, '', window.location.pathname);
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      }
     }
 
     async function recuperarSenha() {

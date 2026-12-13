@@ -309,7 +309,7 @@
           <div><label style="font-size:11px;font-weight:bold;display:block;margin-bottom:3px">Valor de Venda (R$)</label><input type="number" id="com-valor" placeholder="0,00" style="width:100%;padding:6px 8px;border:2px inset #C0C0C0;font-size:12px;font-family:'Tahoma',sans-serif;" /></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:520px">
-          <button class="btn-consultar" style="width:auto;flex:1" onclick="acaoComunicado('inserir')">📝 Inserir — R$ 5,00</button>
+          <button class="btn-consultar" style="width:auto;flex:1" onclick="acaoComunicado('inserir')">📝 Inserir — R$ 30,00</button>
           <button class="btn-consultar" style="width:auto;flex:1;background:#000080;color:#fff" onclick="acaoComunicado('transmitir')">📤 Transmitir — R$ 30,00</button>
         </div>
         <div class="resultado" id="res-comunicado">
@@ -374,65 +374,65 @@
 //  CATÁLOGO DE SERVIÇOS
 // ============================================================
 const SERVICOS = [
-  { id:'estadual',  icon:'📍', nome:'Base Estadual', preco:5.00, endpoint:'/consultar-placa-v2', campo:'placa', cat:'Consulta Veicular',
+  { id:'estadual',  icon:'📍', nome:'Base Estadual', preco:10.00, endpoint:'/consultar-placa-v2', campo:'placa', cat:'Consulta Veicular',
     desc:'Exibe os dados do veículo registrados no estado completo.', feats:['Débitos de licenciamento','IPVA e restrições','Gravame e emplacamento'] },
-  { id:'nacional',  icon:'🌎', nome:'Base Nacional', preco:5.00, endpoint:'/consultar-placa-nacional', campo:'placa', cat:'Consulta Veicular',
+  { id:'nacional',  icon:'🌎', nome:'Base Nacional', preco:10.00, endpoint:'/consultar-placa-nacional', campo:'placa', cat:'Consulta Veicular',
     desc:'Base oficial do DENATRAN com informações consolidadas.', feats:['Dados cadastrais','Restrições e emplacamento','Identificador de chassi'] },
-  { id:'completa',  icon:'📋', nome:'Consulta Completa', preco:12.00, endpoint:'/consultar-placa-v3', campo:'placa', cat:'Consulta Veicular',
+  { id:'completa',  icon:'📋', nome:'Consulta Completa', preco:17.00, endpoint:'/consultar-placa-v3', campo:'placa', cat:'Consulta Veicular',
     desc:'Laudo veicular completo: BIN/RF, restrições, gravame, débitos, proprietários, KM, RENAJUD, multas, recall e FIPE.', feats:['Restrições e gravame','Proprietários, KM e FIPE','Multas e RENAJUD'] },
-  { id:'cautelar',  icon:'🛡️', nome:'Consulta Cautelar', preco:29.90, endpoint:'/consultar-cautelar', campo:'placa', cat:'Consulta Veicular',
+  { id:'cautelar',  icon:'🛡️', nome:'Consulta Cautelar', preco:34.90, endpoint:'/consultar-cautelar', campo:'placa', cat:'Consulta Veicular',
     desc:'BIN Estadual, Proprietário atual, Leilão simples + Leilão completo com score.', feats:['BIN Estadual','Proprietário atual','Leilão completo com score'] },
-  { id:'gravame',   icon:'🔒', nome:'Consulta Gravame', preco:5.00, endpoint:'/gravame', campo:'placa', cat:'Consulta Veicular',
+  { id:'gravame',   icon:'🔒', nome:'Consulta Gravame', preco:10.00, endpoint:'/gravame', campo:'placa', cat:'Consulta Veicular',
     desc:'Através da placa, verifique se há algum gravame registrado no veículo.', feats:['Consulta via placa','Verificação de gravame','Detalhes completos'] },
-  { id:'debito',    icon:'💵', nome:'Débito + Boleto', preco:5.00, endpoint:'/consultar-debito', campo:'placa', cat:'Consulta Veicular',
+  { id:'debito',    icon:'💵', nome:'Débito + Boleto', preco:10.00, endpoint:'/consultar-debito', campo:'placa', cat:'Consulta Veicular',
     desc:'Consulta de débitos veiculares com guia/boleto em PDF, quando disponível pelo estado.', feats:['Débitos por placa','Guia/boleto quando disponível','PDF automático'] },
   { id:'fipe',      icon:'📈', nome:'Placa + FIPE', preco:0, endpoint:'/consultar-placa-fipe', campo:'placa', cat:'Consulta Veicular',
     desc:'Relatório completo com informações da placa e valor FIPE.', feats:['Dados da placa','Valor FIPE atualizado','Relatório completo'] },
-  { id:'proprietario', icon:'👤', nome:'Consulta Rápida por Placa', preco:3.00, endpoint:'/proprietario-atual', campo:'placa', cat:'Consulta Veicular',
+  { id:'proprietario', icon:'👤', nome:'Consulta Rápida por Placa', preco:8.00, endpoint:'/proprietario-atual', campo:'placa', cat:'Consulta Veicular',
     desc:'Informa o proprietário atual do veículo com restrições.', feats:['Consulta via placa','Proprietário atual','Restrições'] },
-  { id:'histprop',  icon:'🕓', nome:'Histórico de Proprietários', preco:7.00, endpoint:'/consultar-historico-proprietario', campo:'placa', novo:true, cat:'Consulta Veicular',
+  { id:'histprop',  icon:'🕓', nome:'Histórico de Proprietários', preco:12.00, endpoint:'/consultar-historico-proprietario', campo:'placa', novo:true, cat:'Consulta Veicular',
     desc:'Consulta do histórico de proprietário com retorno em PDF.', feats:['Consulta via placa','PDF imediato','Download direto'] },
-  { id:'km',        icon:'📏', nome:'Auto Quilometragem', preco:5.00, endpoint:'/auto-quilometragem', campo:'placa', cat:'Consulta Veicular',
+  { id:'km',        icon:'📏', nome:'Auto Quilometragem', preco:10.00, endpoint:'/auto-quilometragem', campo:'placa', cat:'Consulta Veicular',
     desc:'Consulta de quilometragem do veículo com retorno em PDF.', feats:['Consulta via placa','PDF imediato','Download direto'] },
-  { id:'motor',     icon:'⚙️', nome:'Consultar Motor', preco:5.00, endpoint:'/consultar-motor', campo:'placa', novo:true, cat:'Consulta Veicular',
+  { id:'motor',     icon:'⚙️', nome:'Consultar Motor', preco:10.00, endpoint:'/consultar-motor', campo:'placa', novo:true, cat:'Consulta Veicular',
     desc:'Consulta pelo número do motor com retorno em PDF.', feats:['PDF imediato','Consulta por motor','Download direto'] },
-  { id:'renajud',   icon:'🗄️', nome:'Consulta Renajud', preco:7.00, endpoint:'/renajud', campo:'placa', cat:'Consulta Veicular',
+  { id:'renajud',   icon:'🗄️', nome:'Consulta Renajud', preco:12.00, endpoint:'/renajud', campo:'placa', cat:'Consulta Veicular',
     desc:'CSV, RENAINF, RENAJUD, RECALL, BIN, Proprietário.', feats:['Consulta via placa','Dados completos','Múltiplas bases'] },
-  { id:'licenciamento', icon:'📅', nome:'Licenciamento + BIN', preco:5.00, endpoint:'/licenciamento-bin', campo:'placa', cat:'Consulta Veicular',
+  { id:'licenciamento', icon:'📅', nome:'Licenciamento + BIN', preco:10.00, endpoint:'/licenciamento-bin', campo:'placa', cat:'Consulta Veicular',
     desc:'Dados cadastrais, restrições, proprietário atual, Renajud, licenciamento pago.', feats:['Dados cadastrais','Restrições','Licenciamento pago'] },
-  { id:'chassi',    icon:'🔢', nome:'Consulta por Chassi', preco:5.00, endpoint:'/consultar-chassi', campo:'chassi', novo:true, cat:'Consulta Veicular',
+  { id:'chassi',    icon:'🔢', nome:'Consulta por Chassi', preco:10.00, endpoint:'/consultar-chassi', campo:'chassi', novo:true, cat:'Consulta Veicular',
     desc:'Consulta pelo chassi (17 caracteres) com retorno em PDF.', feats:['PDF imediato','Consulta via chassi','Download direto'] },
-  { id:'leilaofoto',icon:'📷', nome:'Foto Leilão', preco:9.90, endpoint:'/consultar-foto-leilao', campo:'placa', cat:'Consulta Veicular',
+  { id:'leilaofoto',icon:'📷', nome:'Foto Leilão', preco:14.90, endpoint:'/consultar-foto-leilao', campo:'placa', cat:'Consulta Veicular',
     desc:'Retorna imagens do veículo em leilão, quando disponíveis.', feats:['Consulta via placa','Retorno em PDF','Download direto'] },
-  { id:'spc',       icon:'💳', nome:'Consulta SPC / CRED MAX', preco:9.99, endpoint:'/consultar-spc', campo:'placa', novo:true, cat:'Consulta Veicular',
+  { id:'spc',       icon:'💳', nome:'Consulta SPC / CRED MAX', preco:14.99, endpoint:'/consultar-spc', campo:'placa', novo:true, cat:'Consulta Veicular',
     desc:'Pendências financeiras, CCF, protesto, ação judicial.', feats:['CPF/CNPJ','Pendências financeiras','Protesto e ações judiciais'] },
-  { id:'crv',       icon:'🔐', nome:'Código de Segurança PDF', preco:10.00, endpoint:'/codigo-seguranca-crv', campo:'placa', cat:'CRV',
+  { id:'crv',       icon:'🔐', nome:'Código de Segurança PDF', preco:15.00, endpoint:'/codigo-seguranca-crv', campo:'placa', cat:'CRV',
     desc:'Através da placa, retorna o CRV Digital completo.', feats:['Consulta via placa','CRV Digital','Documento válido'] },
-  { id:'crvv2',     icon:'🔐', nome:'Código de Segurança PDF V2', preco:24.90, endpoint:'/codigo-seguranca-crv-v2', campo:'placa', novo:true, cat:'CRV',
+  { id:'crvv2',     icon:'🔐', nome:'Código de Segurança PDF V2', preco:29.90, endpoint:'/codigo-seguranca-crv-v2', campo:'placa', novo:true, cat:'CRV',
     desc:'Nova versão do código de segurança PDF.', feats:['Consulta via placa','CRV Digital V2','Recursos ampliados'] },
-  { id:'crvnum',    icon:'📄', nome:'Número CRV Digital', preco:24.90, endpoint:'/placa-crv', campo:'placa', novo:true, cat:'CRV',
+  { id:'crvnum',    icon:'📄', nome:'Número CRV Digital', preco:29.90, endpoint:'/placa-crv', campo:'placa', novo:true, cat:'CRV',
     desc:'Consulta via placa com retorno em PDF.', feats:['PDF imediato','Consulta via placa','Download direto'] },
-  { id:'crvpi',     icon:'📄', nome:'Consultar CRV PI', preco:10.00, endpoint:'/consultar-crv-pi', campo:'placa', cat:'CRV',
+  { id:'crvpi',     icon:'📄', nome:'Consultar CRV PI', preco:15.00, endpoint:'/consultar-crv-pi', campo:'placa', cat:'CRV',
     desc:'Consulta de CRV específica do estado do Piauí.', feats:['Consulta via placa','Documento válido','PDF automático'] },
   { id:'crvvalid',  icon:'✅', nome:'Verifica Autenticidade CRV', preco:0, endpoint:'/validacao-crv', campo:'placa', cat:'CRV',
     desc:'Verifique se o CRV é válido gratuitamente.', feats:['Validação CRV','Verificação gratuita','Confirmação de autenticidade'] },
-  { id:'atpvnum',   icon:'📄', nome:'Número ATPV-E', preco:99.90, endpoint:'/numero-atpv-e', campo:'placa', cat:'ATPV-e',
+  { id:'atpvnum',   icon:'📄', nome:'Número ATPV-E', preco:104.90, endpoint:'/numero-atpv-e', campo:'placa', cat:'ATPV-e',
     desc:'Através da placa, retorna o Número do ATPV-E em PDF.', feats:['Consulta via placa','PDF','Número ATPV-E'] },
-  { id:'atpvreem',  icon:'📄', nome:'Reemissão ATPV-E', preco:30.00, endpoint:'/reemissao-atpv-e-pdf', campo:'placa', cat:'ATPV-e',
+  { id:'atpvreem',  icon:'📄', nome:'Reemissão ATPV-E', preco:35.00, endpoint:'/reemissao-atpv-e-pdf', campo:'placa', cat:'ATPV-e',
     desc:'Através do chassi, retorna ATPV. Não pode ter comunicado de venda.', feats:['Consulta via chassi','2ª via ATPV','Documento digital'] },
-  { id:'obito',     icon:'⚰️', nome:'Consulta Óbito Placa', preco:5.00, endpoint:'/consultar-foto-leilao', campo:'placa', cat:'Consulta Veicular',
+  { id:'obito',     icon:'⚰️', nome:'Consulta Óbito Placa', preco:10.00, endpoint:'/consultar-foto-leilao', campo:'placa', cat:'Consulta Veicular',
     desc:'Consulta de óbito vinculada à placa do veículo, com retorno em PDF.', feats:['Consulta por placa','Dados de óbito','PDF automático'] },
-  { id:'leilaosimples', icon:'🔨', nome:'Consulta Leilão Simples', preco:9.99, endpoint:'/consultar-cautelar', campo:'placa', cat:'Consulta Veicular',
+  { id:'leilaosimples', icon:'🔨', nome:'Consulta Leilão Simples', preco:14.99, endpoint:'/consultar-cautelar', campo:'placa', cat:'Consulta Veicular',
     desc:'Verificação de informações de leilão do veículo.', feats:['Consulta via placa','Dados de leilão','Histórico completo'] },
-  { id:'frota',     icon:'🚚', nome:'Consulta Frota CPF/CNPJ', preco:7.50, endpoint:'/consultar-placa-v2', campo:'placa', cat:'Consulta Veicular',
+  { id:'frota',     icon:'🚚', nome:'Consulta Frota CPF/CNPJ', preco:12.50, endpoint:'/consultar-placa-v2', campo:'placa', cat:'Consulta Veicular',
     desc:'Consulte a frota de veículos vinculada a um CPF ou CNPJ.', feats:['Consulta por CPF ou CNPJ','Relatório de frota em PDF','Resposta imediata'] },
-  { id:'comunicadocompleto', icon:'📋', nome:'Consulta Comunicado de Venda', preco:5.00, endpoint:'/comunicado-venda/inserir', campo:'placa', novo:true, cat:'Consulta Veicular',
+  { id:'comunicadocompleto', icon:'📋', nome:'Consulta Comunicado de Venda', preco:10.00, endpoint:'/comunicado-venda/inserir', campo:'placa', novo:true, cat:'Consulta Veicular',
     desc:'Consulte se existe comunicado de venda.', feats:['Verificação de status','Informações detalhadas','Histórico completo'] },
   { id:'procuracao', icon:'📃', nome:'Procuração Veicular', preco:0, endpoint:'/consultar-placa-v2', campo:'placa', cat:'Consulta Veicular',
     desc:'Gere procuração veicular em PDF com dados do outorgante, procurador e veículo.', feats:['Preenchimento com CEP','Download imediato em PDF','Sem custo de consulta'] },
   { id:'debitogratis', icon:'💰', nome:'Consulta Débito', preco:0, endpoint:'/consultar-debito', campo:'placa', cat:'Consulta Veicular',
     desc:'Consulta de débitos veiculares por placa.', feats:['Consulta via placa','Relatório de débitos','PDF automático'] },
-  { id:'consultarapidachassi', icon:'🔍', nome:'Consulta Rápida por Chassi', preco:5.00, endpoint:'/consultar-chassi', campo:'chassi', cat:'Consulta Veicular',
+  { id:'consultarapidachassi', icon:'🔍', nome:'Consulta Rápida por Chassi', preco:10.00, endpoint:'/consultar-chassi', campo:'chassi', cat:'Consulta Veicular',
     desc:'Consulta pelo chassi com retorno rápido em PDF.', feats:['PDF imediato','Consulta via chassi','Download direto'] },
 ];
 
@@ -539,9 +539,7 @@ async function consultarServico(id) {
 //  PREÇOS CRLV
 // ============================================================
 const PRECOS_CRLV = {
-  AC:25, AL:30, AP:7, BA:30, CE:40, GO:10, MA:7, MT:7,
-  MS:25, MG:10, PA:7, PR:10, PE:50, PI:12, RJ:15,
-  RO:20, RR:15, SC:15, SE:15, SP:13, TO:7, DF:15, PB:15, RN:15, ES:15,
+  AC:19.9, AL:29.9, AP:12, AM:24.9, BA:29.9, CE:34.9, DF:44.9, ES:34.9, GO:14.99, MA:12, MT:12, MS:19.9, MG:15, PA:43, PB:50, PR:13, PE:39.9, PI:14.99, RJ:25, RN:55, RO:24.9, SC:59.9, SP:15, SE:19.9, TO:12
 };
 
 async function temSaldoSuficiente(valor) {
@@ -594,7 +592,7 @@ const CRLV_MAP = {
   PE:{ep:'/crlv-agendado-pernambuco',ag:true}, PI:{ep:'/crlv-piaui',ag:false},
   PR:{ep:'/crlv-parana',ag:false}, RJ:{ep:'/crlv-agendado-rio-de-janeiro',ag:true},
   RN:{ep:'/crlv-agendado-rio-grande-do-norte',ag:true}, RO:{ep:'/crlv-rondonia',ag:false},
-  RR:{ep:'/crlv-roraima',ag:false}, SC:{ep:'/crlv-agendado-santa-catarina',ag:true},
+SC:{ep:'/crlv-agendado-santa-catarina',ag:true},
   SE:{ep:'/crlv-sergipe',ag:false}, SP:{ep:'/crlv-sao-paulo',ag:false},
   TO:{ep:'/crlv-tocantins',ag:false}
 };

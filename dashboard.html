@@ -504,10 +504,9 @@ async function consultarServico(id) {
 
   mostrarLoading(`Consultando ${s.nome}...`);
   try {
-    const resultado = await chamarAPI(s.endpoint, { [s.campo]: valor });
+    const resultado = await chamarAPI(s.endpoint, { [s.campo]: valor }, s.id);
     esconderLoading();
 
-    if (s.preco > 0) await descontarSaldo(s.preco);
 
     salvarHistorico(valor, s.nome, resultado.provedor, resultado.tipo === 'pdf' ? 'ok' : detectarRestricao(resultado.data) ? 'alerta' : 'ok', s.preco);
     atualizarStats(resultado.tipo === 'pdf' ? false : detectarRestricao(resultado.data));
@@ -548,15 +547,6 @@ async function temSaldoSuficiente(valor) {
   return (data?.creditos || 0) >= valor;
 }
 
-async function descontarSaldo(valor) {
-  const { data } = await sb.from('profiles').select('creditos').eq('id', perfilUsuario.id).single();
-  const novoSaldo = Math.max(0, (data?.creditos || 0) - valor);
-  await sb.from('profiles').update({ creditos: novoSaldo }).eq('id', perfilUsuario.id);
-  perfilUsuario.creditos = novoSaldo;
-  atualizarSaldoUI(novoSaldo);
-  return novoSaldo;
-}
-
 function atualizarSaldoUI(saldo) {
   document.getElementById('user-creditos').textContent = 'Saldo: R$ ' + saldo.toFixed(2).replace('.',',');
   const ps = document.getElementById('perfil-saldo');
@@ -566,14 +556,20 @@ function atualizarSaldoUI(saldo) {
 // ============================================================
 //  API
 // ============================================================
-async function chamarAPI(endpoint, params = {}) {
+async function chamarAPI(endpoint, params = {}, servicoId = '') {
+  const session = await getSessaoSegura();
+  if (!session) { window.location.href = 'login.html'; throw new Error('Faça login primeiro'); }
   const res = await fetch('/api/consulta', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ endpoint, ...params }),
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+    body: JSON.stringify({ endpoint, servico_id: servicoId, ...params }),
   });
   const resultado = await res.json();
   if (!res.ok) throw new Error(resultado.erro || `Erro ${res.status}`);
+  if (typeof resultado.saldo === 'number') {
+    if (perfilUsuario) perfilUsuario.creditos = resultado.saldo;
+    atualizarSaldoUI(resultado.saldo);
+  }
   if (resultado.tipo === 'pdf') {
     const bytes = Uint8Array.from(atob(resultado.base64), c => c.charCodeAt(0));
     return { tipo: 'pdf', blob: new Blob([bytes], { type: 'application/pdf' }), provedor: resultado.provedor };
@@ -632,9 +628,8 @@ async function emitirCRLV() {
 
   mostrarLoading(`Emitindo CRLV — ${estadoCRLV}...`);
   try {
-    const resultado = await chamarAPI(cfg.ep, body);
+    const resultado = await chamarAPI(cfg.ep, body, 'crlv-' + estadoCRLV);
     esconderLoading();
-    await descontarSaldo(precoCRLV);
     stats.crlv++; salvarStats();
     document.getElementById('stat-crlv').textContent = stats.crlv;
     salvarHistorico(placa, `CRLV ${estadoCRLV}`, resultado.provedor, 'ok', precoCRLV);
@@ -679,9 +674,8 @@ async function acaoComunicado(acao) {
 
   mostrarLoading(acao === 'inserir' ? 'Inserindo comunicado...' : 'Transmitindo comunicado...');
   try {
-    const resultado = await chamarAPI(`/comunicado-venda/${acao}`, body);
+    const resultado = await chamarAPI(`/comunicado-venda/${acao}`, body, 'comunicado-' + acao);
     esconderLoading();
-    await descontarSaldo(preco);
     salvarHistorico(body.placa, `Comunicado ${acao}`, resultado.provedor, 'ok', preco);
     renderGrid('rcom-grid', resultado.data);
     document.getElementById('rcom-json').textContent = JSON.stringify(resultado.data, null, 2);
@@ -863,9 +857,10 @@ async function iniciarPagamento(valor) {
   document.getElementById('mp-loading').style.display = 'block';
   document.getElementById('pacotes-grid').style.opacity = '0.4';
   try {
+    const session = await getSessaoSegura();
     const resp = await fetch('/api/pagamento', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (session?.access_token || '') },
       body: JSON.stringify({
         valor, descricao: `Recarga Portal Despachante — R$ ${valor},00`,
         email: perfilUsuario.email, user_id: perfilUsuario.id,
@@ -873,7 +868,7 @@ async function iniciarPagamento(valor) {
     });
     const dados = await resp.json();
     if (!resp.ok) throw new Error(dados.erro);
-    window.location.href = dados.sandbox_init_point || dados.init_point;
+    window.location.href = dados.init_point;
   } catch (e) {
     document.getElementById('mp-loading').style.display = 'none';
     document.getElementById('pacotes-grid').style.opacity = '1';
@@ -896,37 +891,22 @@ async function carregarRecargas() {
 async function verificarRetornoPagamento() {
   const params = new URLSearchParams(window.location.search);
   const pagamento = params.get('pagamento');
-  const valor = params.get('valor');
-  const user_id = params.get('user_id');
   if (pagamento === 'sucesso') {
-    showToast(`✅ Pagamento de R$ ${valor} aprovado!`, 'ok');
-    if (user_id && valor) {
-      await sb.from('transacoes').insert({ user_id, tipo:'recarga', creditos:0, valor:parseFloat(valor), status:'aprovado' });
-      const { data: perfilAtual } = await sb.from('profiles').select('creditos').eq('id', user_id).single();
-      const novoSaldo = (perfilAtual?.creditos || 0) + parseFloat(valor);
-      await sb.from('profiles').update({ creditos: novoSaldo }).eq('id', user_id);
-      atualizarSaldoUI(novoSaldo);
-      salvarHistorico('—', 'Recarga de Saldo', 'Mercado Pago', 'ok', -parseFloat(valor));
-      if (typeof gtag === 'function') {
-        gtag('event', 'conversion', {
-          'send_to': 'AW-18485606738/oPIrCJKw5pAdENLyz-5E',
-          'value': parseFloat(valor),
-          'currency': 'BRL',
-          'transaction_id': user_id + '-' + Date.now()
-        });
-      }
-    }
+    // O saldo só é creditado no servidor, após confirmação do Mercado Pago (webhook).
+    showToast('⏳ Pagamento recebido! Confirmando e creditando seu saldo...', 'ok');
     window.history.replaceState({}, '', '/dashboard.html');
+    setTimeout(async () => { await carregarPerfil(); carregarRecargas(); }, 4000);
   } else if (pagamento === 'falhou') {
     showToast('❌ Pagamento não aprovado. Tente novamente.', 'err');
     window.history.replaceState({}, '', '/dashboard.html');
   } else if (pagamento === 'pendente') {
     showToast('⏳ Pagamento pendente. Aguarde confirmação.', 'ok');
     window.history.replaceState({}, '', '/dashboard.html');
+    setTimeout(async () => { await carregarPerfil(); carregarRecargas(); }, 4000);
   }
 }
 
-// ============================================================
+// =+
 //  SUPABASE
 // ============================================================
 const { createClient } = supabase;

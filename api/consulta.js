@@ -12,18 +12,16 @@ const SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_KEY;
 
 // Preços oficiais no servidor (o navegador não decide o valor cobrado)
 const PRECOS_SERVICOS = {
-  estadual:5, nacional:5, completa:12, cautelar:29.90, gravame:5, debito:5,
-  fipe:0, proprietario:3, histprop:7, km:5, motor:5, renajud:7,
-  licenciamento:5, chassi:5, leilaofoto:9.90, spc:9.99, crv:10, crvv2:24.90,
-  crvnum:24.90, crvpi:10, crvvalid:0, atpvnum:99.90, atpvreem:30,
-  obito:5, leilaosimples:9.99, frota:7.50, comunicadocompleto:5,
-  procuracao:0, debitogratis:0, consultarapidachassi:5,
-  'comunicado-inserir':5, 'comunicado-transmitir':30, 'comunicado-alterar':30,
+  estadual:10, nacional:10, completa:17, cautelar:34.90, gravame:10, debito:10,
+  fipe:0, proprietario:8, histprop:12, km:10, motor:10, renajud:12,
+  licenciamento:10, chassi:10, leilaofoto:14.90, spc:14.99, crv:15, crvv2:29.90,
+  crvnum:29.90, crvpi:15, crvvalid:0, atpvnum:104.90, atpvreem:35,
+  obito:10, leilaosimples:14.99, frota:12.50, comunicadocompleto:10,
+  procuracao:0, debitogratis:0, consultarapidachassi:10,
+  'comunicado-inserir':30, 'comunicado-transmitir':30, 'comunicado-alterar':30,
   'comunicado-cancelar':30, 'comunicado-desbloquear':30,
 };
-const PRECOS_CRLV = { AC:25, AL:30, AP:7, BA:30, CE:40, GO:10, MA:7, MT:7,
-  MS:25, MG:10, PA:7, PR:10, PE:50, PI:12, RJ:15, RO:20, RR:15, SC:15,
-  SE:15, SP:13, TO:7, DF:15, PB:15, RN:15, ES:15 };
+const PRECOS_CRLV = { AC:19.9, AL:29.9, AP:12, AM:24.9, BA:29.9, CE:34.9, DF:44.9, ES:34.9, GO:14.99, MA:12, MT:12, MS:19.9, MG:15, PA:43, PB:50, PR:13, PE:39.9, PI:14.99, RJ:25, RN:55, RO:24.9, SC:59.9, SP:15, SE:19.9, TO:12 };
 
 function precoServico(servicoId) {
   if (!servicoId) return null;

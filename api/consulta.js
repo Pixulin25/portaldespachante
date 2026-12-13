@@ -8,11 +8,64 @@
 
 const SUPABASE_URL = "https://ofutxldgzocvfjcjemlk.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mdXR4bGRnem9jdmZqY2plbWxrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMjI4OTQsImV4cCI6MjEwMDU5ODg5NH0.XmmfRPwOy4ZxW4OmHyNeYQY3SRIs2wLu-b3suLKV2XA";
+const SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_KEY;
+
+// Preços oficiais no servidor (o navegador não decide o valor cobrado)
+const PRECOS_SERVICOS = {
+  estadual:5, nacional:5, completa:12, cautelar:29.90, gravame:5, debito:5,
+  fipe:0, proprietario:3, histprop:7, km:5, motor:5, renajud:7,
+  licenciamento:5, chassi:5, leilaofoto:9.90, spc:9.99, crv:10, crvv2:24.90,
+  crvnum:24.90, crvpi:10, crvvalid:0, atpvnum:99.90, atpvreem:30,
+  obito:5, leilaosimples:9.99, frota:7.50, comunicadocompleto:5,
+  procuracao:0, debitogratis:0, consultarapidachassi:5,
+  'comunicado-inserir':5, 'comunicado-transmitir':30, 'comunicado-alterar':30,
+  'comunicado-cancelar':30, 'comunicado-desbloquear':30,
+};
+const PRECOS_CRLV = { AC:25, AL:30, AP:7, BA:30, CE:40, GO:10, MA:7, MT:7,
+  MS:25, MG:10, PA:7, PR:10, PE:50, PI:12, RJ:15, RO:20, RR:15, SC:15,
+  SE:15, SP:13, TO:7, DF:15, PB:15, RN:15, ES:15 };
+
+function precoServico(servicoId) {
+  if (!servicoId) return null;
+  if (servicoId.startsWith('crlv-')) {
+    const uf = servicoId.slice(5);
+    return uf in PRECOS_CRLV ? PRECOS_CRLV[uf] : null;
+  }
+  return servicoId in PRECOS_SERVICOS ? PRECOS_SERVICOS[servicoId] : null;
+}
+
+async function usuarioAutenticado(req) {
+  const auth = req.headers.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
+  if (!token) return null;
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+async function sbService(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SERVICE,
+      Authorization: `Bearer ${SUPABASE_SERVICE}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const texto = await res.text();
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch { dados = texto; }
+  return { ok: res.ok, status: res.status, dados };
+}
+
 
 async function buscarPrioridades(endpoint) {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/config_fornecedores?servico=eq.${encodeURIComponent(endpoint)}&select=*`, {
-      headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${SUPABASE_ANON}` },
+      headers: { apikey: SUPABASE_SERVICE, Authorization: `Bearer ${SUPABASE_SERVICE}` },
     });
     const data = await res.json();
     return data[0] || null;
@@ -149,21 +202,61 @@ async function chamarComFallback(endpoint, params, provedorPreferido) {
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ erro: "Método não permitido" });
+  if (!SUPABASE_SERVICE) return res.status(500).json({ erro: "Servidor não configurado" });
 
-  const { endpoint, provedorPreferido, ...params } = req.body || {};
+  const usuario = await usuarioAutenticado(req);
+  if (!usuario?.id) return res.status(401).json({ erro: "Faça login para consultar" });
 
+  const { endpoint, provedorPreferido, servico_id, ...params } = req.body || {};
   if (!endpoint || !ENDPOINTS_PERMITIDOS.includes(endpoint)) {
     return res.status(400).json({ erro: "Endpoint não autorizado: " + endpoint });
+  }
+  const preco = precoServico(servico_id);
+  if (preco === null) return res.status(400).json({ erro: "Serviço não autorizado" });
+
+  // Saldo verificado e descontado no servidor, antes da consulta
+  const perfilResp = await sbService(`profiles?id=eq.${usuario.id}&select=creditos,tipo`);
+  const perfil = Array.isArray(perfilResp.dados) ? perfilResp.dados[0] : null;
+  if (!perfil) return res.status(403).json({ erro: "Perfil não encontrado. Fale com o suporte." });
+  const saldoAtual = Number(perfil.creditos || 0);
+  if (preco > 0 && saldoAtual < preco) {
+    return res.status(402).json({ erro: `Saldo insuficiente. Esta consulta custa R$ ${preco.toFixed(2)}` });
+  }
+  let saldoApos = saldoAtual;
+  if (preco > 0) {
+    saldoApos = Math.round((saldoAtual - preco) * 100) / 100;
+    const upd = await sbService(`profiles?id=eq.${usuario.id}`, {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ creditos: saldoApos }),
+    });
+    if (!upd.ok) return res.status(500).json({ erro: "Erro ao debitar saldo" });
   }
 
   try {
     const resultado = await chamarComFallback(endpoint, params, provedorPreferido);
-    return res.status(200).json(resultado);
+    // Histórico gravado no servidor (alimenta o painel admin)
+    await sbService("consultas", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        user_id: usuario.id,
+        placa: params.placa || params.chassi || null,
+        tipo: servico_id,
+        creditos_usados: preco,
+      }),
+    }).catch(() => {});
+    return res.status(200).json({ ...resultado, saldo: saldoApos });
   } catch (e) {
-    return res.status(502).json({ erro: e.message });
+    // Consulta falhou: devolve o saldo debitado
+    if (preco > 0) {
+      await sbService(`profiles?id=eq.${usuario.id}`, {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ creditos: saldoAtual }),
+      }).catch(() => {});
+    }
+    return res.status(502).json({ erro: e.message, saldo: saldoAtual });
   }
 }

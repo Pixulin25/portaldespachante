@@ -89,6 +89,9 @@ footer a{color:#fff;font-weight:600}
   section{padding:48px 0}
 }
 </style>
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0b2a5b" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
 </head>
 <body>
 <nav>
@@ -113,6 +116,7 @@ footer a{color:#fff;font-weight:600}
       <div class="hero-btns">
         <a class="btn btn-yellow" href="login.html">Criar conta grátis</a>
         <a class="btn btn-outline" href="#servicos">Ver serviços e preços</a>
+        <button class="btn btn-outline" id="btn-instalar" style="display:none;cursor:pointer">📱 Instalar o app</button>
       </div>
       <p class="hero-note">Cadastro rápido · Pagamento via PIX, cartão ou boleto · Resultado em minutos</p>
     </div>
@@ -217,5 +221,11 @@ footer a{color:#fff;font-weight:600}
 </footer>
 
 <a class="whats" href="https://wa.me/5551993802640?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20as%20consultas%20do%20Portal%20Despachante." target="_blank" rel="noopener">💬 WhatsApp</a>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+<script>
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",(e)=>{e.preventDefault();deferredInstall=e;const b=document.getElementById("btn-instalar");if(b)b.style.display="inline-block";});
+document.addEventListener("click",async(e)=>{if(e.target&&e.target.id==="btn-instalar"&&deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;e.target.style.display="none";}});
+</script>
 </body>
 </html>

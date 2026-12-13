@@ -197,6 +197,9 @@
       .topbar-user-info .us { font-size:11px; }
     }
   </style>
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0b2a5b" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
 </head>
 <body>
 
@@ -969,5 +972,6 @@ async function fazerLogout() {
   carregarPerfil().then(() => verificarRetornoPagamento());
 })();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
 </body>
 </html>

@@ -132,8 +132,57 @@
   .vazio { text-align: center; padding: 24px; color: #808080; font-size: 12px; }
 </style>
 <link rel="manifest" href="/manifest.json" />
-<meta name="theme-color" content="#0b2a5b" />
+<meta name="theme-color" content="#071633" />
 <link rel="apple-touch-icon" href="/icon-192.png" />
+
+<!-- tema-dourado --><style>:root{--navy:#0a1f44;--navy2:#071633;--gold:#b9975b;--gold2:#d6c08a;--cream:#f7f3ea;--ink:#14213d;--gray:#5d6a80;--line:#e3dccb;--blue:#0a1f44;--sky:#f7f3ea;--yellow:#b9975b;--green:#128c4a;--accent:#b9975b;--border:#e3dccb;--text:#14213d;--light:#f7f3ea}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important}
+::selection{background:#b9975b;color:#071633}
+body{background:var(--cream)!important;color:var(--ink)!important;font-size:14px!important}
+.sidebar{background:linear-gradient(180deg,#071633,#0a1f44)!important;border-right:3px solid var(--gold)!important;width:228px!important}
+.sidebar-logo{background:transparent!important;color:#fff!important;border-bottom:1px solid rgba(214,192,138,.35)!important;font-size:16px!important;padding:18px!important}
+.sidebar-logo span,.top-logo span{color:var(--gold2)!important}
+.sidebar-nav{padding:14px 10px!important}
+.nav-group-label{color:var(--gold2)!important;font-size:11px!important;letter-spacing:.08em}
+.nav-item{background:transparent!important;border:none!important;color:#e8e2d2!important;border-radius:10px!important;padding:10px 12px!important;font-size:13.5px!important;margin-bottom:4px!important}
+.nav-item:hover{background:rgba(185,151,91,.18)!important;color:#fff!important}
+.nav-item.active{background:linear-gradient(135deg,#c9a86a,#a98748)!important;color:#071633!important;font-weight:800!important}
+.sidebar-foot{border-top:1px solid rgba(214,192,138,.35)!important}.sidebar-foot a{color:var(--gold2)!important}
+.main{margin-left:228px!important;background:var(--cream)!important}
+.topbar{background:rgba(247,243,234,.97)!important;color:var(--navy2)!important;border-bottom:2px solid var(--gold)!important;height:60px!important;padding:0 20px!important}
+.topbar h1,.topbar-title{color:var(--navy2)!important;font-size:17px!important}
+.topbar-user-info .un{color:var(--navy2)!important}.topbar-user-info .us{color:#96793d!important}
+.avatar-top,.bell{background:var(--navy)!important;color:var(--gold2)!important;border:none!important;border-radius:50%!important;width:34px!important;height:34px!important}
+.content{padding:24px!important}.content h2{color:var(--navy2)!important;font-size:20px!important}
+.service-card,.stat-card,.table-card,.win-panel,.credit-pack{background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(10,31,68,.08)!important;padding:18px!important}
+.service-card:hover,.credit-pack:hover{border-color:var(--gold)!important}
+.service-title,.stat-card .value{color:var(--navy2)!important;font-size:14px!important}
+.service-price,.pack-valor{color:#96793d!important;font-size:17px!important}
+.service-desc,.service-feats li{font-size:12.5px!important;color:var(--gray)!important}
+.service-icon{background:var(--cream)!important;border:1px solid var(--line)!important;border-radius:10px!important;width:36px!important;height:36px!important}
+button,.btn-sm,.btn-voltar,.btn-confirm,.btn-cancel,.btn-consultar,.btn-recarregar,.btn-outline,.btn-sky-sm{background:linear-gradient(135deg,#c9a86a,#a98748)!important;color:#fff!important;border:none!important;border-radius:10px!important;font-weight:800!important;font-size:13px!important;padding:10px 16px!important;cursor:pointer;box-shadow:0 6px 16px rgba(169,135,72,.3)!important;font-family:inherit!important}
+button:hover,.btn-consultar:hover{background:linear-gradient(135deg,#b9975b,#96793d)!important}
+.btn-outline,.btn-cancel{background:#fff!important;color:var(--navy)!important;border:2px solid var(--gold)!important;box-shadow:none!important}
+input,select,textarea,.search-input{border:1.5px solid var(--line)!important;border-radius:10px!important;padding:10px 12px!important;font-size:14px!important;font-family:inherit!important;background:#fff!important;outline:none}
+input:focus,select:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(185,151,91,.25)}
+.search-box input{padding-left:36px!important}
+.estado-btn{background:#fff!important;border:1.5px solid var(--line)!important;border-radius:12px!important;color:var(--navy2)!important}
+.estado-btn:hover,.estado-btn.active{border-color:var(--gold)!important;background:var(--cream)!important}
+.estado-preco{color:#96793d!important;font-weight:800}
+.credit-pack.popular{border:2px solid var(--gold)!important}.pack-badge{background:var(--gold)!important;color:#fff!important;border-radius:999px!important}
+.resultado{background:#fff!important;border:1px solid var(--line)!important;border-left:4px solid var(--gold)!important;border-radius:14px!important}
+.resultado-header,.table-header,.win-titlebar,.card-titlebar{background:linear-gradient(90deg,#071633,#0a1f44)!important;color:#fff!important;border-radius:12px 12px 0 0!important;padding:12px 16px!important}
+table{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px;overflow:hidden}
+th{background:var(--navy)!important;color:var(--gold2)!important;border:none!important;padding:10px!important}
+td{border-bottom:1px solid var(--line)!important;padding:10px!important;font-size:13px!important}
+tr:nth-child(even){background:var(--cream)!important}
+.tag{border-radius:999px!important;padding:3px 10px!important}
+.modal{background:#fff!important;border:none!important;border-radius:18px!important;padding:22px!important}
+.modal h3{background:transparent!important;color:var(--navy2)!important;margin:0 0 14px!important;padding:0!important}
+.toast{background:var(--navy2)!important;color:#fff!important;border:none!important;border-radius:12px!important;padding:14px 20px!important;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+.loading-screen,.loading-overlay{background:var(--navy2)!important;color:var(--gold2)!important}
+@media(max-width:820px){.sidebar{width:200px!important}.main{margin-left:0!important}}
+</style>
 </head>
 <body>
 

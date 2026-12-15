@@ -413,7 +413,7 @@ tr:nth-child(even){background:var(--cream)!important}
     <!-- CRÉDITOS -->
     <div class="panel" id="panel-creditos">
       <h2>💳 Recarga de Saldo</h2>
-      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1.5rem;margin-top:-.8rem">Escolha o valor. Pagamento via PIX, cartão ou boleto pelo Mercado Pago.</p>
+      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1.5rem;margin-top:-.8rem">Escolha o valor. Pagamento via PIX, cartão ou boleto pelo Mercado Pago. 🎄 <b>Bónus de Natal:</b> recargas de R$ 100 ou mais aprovadas até 31/12/2026 ganham <b>+10% de saldo</b> (ex.: R$ 100 viram R$ 110).</p>
       <div class="recarga-chips" id="recarga-chips">
         <button class="recarga-chip" onclick="iniciarPagamento(50)">R$ 50</button>
         <button class="recarga-chip" onclick="iniciarPagamento(100)">R$ 100</button>
@@ -944,7 +944,7 @@ function buildPacotes() {
     <div class="credit-pack ${p.destaque?'popular':''}" onclick="iniciarPagamento(${p.valor})">
       ${p.destaque ? '<div class="pack-badge">MAIS POPULAR</div>' : ''}
       <div class="pack-valor">${p.label}</div>
-      <div class="pack-sub">PIX · Cartão · Boleto</div>
+      <div class="pack-sub">PIX · Cartão · Boleto${p.valor>=100 ? '<br><b>+10% de bónus até 31/12</b>' : ''}</div>
       <button class="btn-recarregar">Recarregar</button>
     </div>
   `).join('');
@@ -981,7 +981,7 @@ async function carregarRecargas() {
   document.getElementById('tbody-recargas').innerHTML = data.map(t => `
     <tr>
       <td style="font-size:.85rem;color:var(--gray)">${new Date(t.created_at).toLocaleString('pt-BR')}</td>
-      <td style="font-weight:700;color:var(--navy)">R$ ${parseFloat(t.valor).toFixed(2)}</td>
+      <td style="font-weight:700;color:var(--navy)">R$ ${parseFloat(t.valor).toFixed(2)}${parseFloat(t.creditos)>parseFloat(t.valor) ? `<br><span style="font-size:.75rem;color:var(--green,#1a7f37)">+bónus → R$ ${parseFloat(t.creditos).toFixed(2)} de saldo</span>` : ''}</td>
       <td><span class="tag ${t.status === 'aprovado' ? 'tag-ok' : (t.status === 'recusado' || t.status === 'cancelado' || t.status === 'falhou') ? 'tag-err' : 'tag-pend'}">${t.status === 'aprovado' ? '✓ ' : ''}${t.status}</span></td>
     </tr>`).join('');
 }

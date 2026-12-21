@@ -218,7 +218,7 @@ tr:nth-child(even){background:var(--cream)!important}
 
       <div class="table-card">
         <div class="table-header"><h3>Últimos Clientes Cadastrados</h3></div>
-        <table><thead><tr><th>Nome</th><th>E-mail</th><th>Saldo</th><th>Cadastro</th></tr></thead>
+        <table><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Saldo</th><th>Cadastro</th></tr></thead>
         <tbody id="tbody-clientes-recentes"></tbody></table>
       </div>
 
@@ -233,9 +233,9 @@ tr:nth-child(even){background:var(--cream)!important}
       <div class="table-card">
         <div class="table-header">
           <h3>Todos os Clientes</h3>
-          <input class="search-input" placeholder="Buscar por nome ou e-mail..." oninput="filtrarClientes(this.value)" />
+          <input class="search-input" placeholder="Buscar por nome, e-mail ou WhatsApp..." oninput="filtrarClientes(this.value)" />
         </div>
-        <table><thead><tr><th>Nome</th><th>E-mail</th><th>Saldo</th><th>Tipo</th><th>Cadastro</th><th>Ação</th></tr></thead>
+        <table><thead><tr><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Saldo</th><th>Tipo</th><th>Cadastro</th><th>Ação</th></tr></thead>
         <tbody id="tbody-clientes"></tbody></table>
         <div id="clientes-vazio" class="vazio" style="display:none">Nenhum cliente encontrado.</div>
       </div>
@@ -416,9 +416,10 @@ function renderGeral() {
     <tr>
       <td style="font-weight:600">${c.nome || '—'}</td>
       <td>${c.email || '—'}</td>
+      <td>${c.whatsapp ? `<a href="https://wa.me/${String(c.whatsapp).replace(/\D/g,'')}" target="_blank" rel="noopener">${c.whatsapp}</a>` : '—'}</td>
       <td style="font-weight:700;color:var(--sky)">R$ ${(c.creditos || 0).toFixed(2)}</td>
       <td style="color:var(--gray)">${new Date(c.created_at).toLocaleDateString('pt-BR')}</td>
-    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--gray);padding:2rem">Sem clientes ainda</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--gray);padding:2rem">Sem clientes ainda</td></tr>';
 
   document.getElementById('tbody-recargas-recentes').innerHTML = todasTransacoes.slice(0, 5).map(t => `
     <tr>
@@ -438,6 +439,7 @@ function renderClientes(lista) {
     <tr>
       <td style="font-weight:600">${c.nome || '—'}</td>
       <td>${c.email || '—'}</td>
+      <td>${c.whatsapp ? `<a href="https://wa.me/${String(c.whatsapp).replace(/\D/g,'')}" target="_blank" rel="noopener">${c.whatsapp}</a>` : '—'}</td>
       <td style="font-weight:700;color:var(--sky)">R$ ${(c.creditos || 0).toFixed(2)}</td>
       <td>${c.tipo === 'admin' ? '<span class="tag tag-admin">ADMIN</span>' : '<span class="tag tag-ok">Cliente</span>'}</td>
       <td style="color:var(--gray)">${new Date(c.created_at).toLocaleDateString('pt-BR')}</td>
@@ -451,7 +453,8 @@ function renderClientes(lista) {
 function filtrarClientes(q) {
   const f = todosClientes.filter(c =>
     (c.nome || '').toLowerCase().includes(q.toLowerCase()) ||
-    (c.email || '').toLowerCase().includes(q.toLowerCase())
+    (c.email || '').toLowerCase().includes(q.toLowerCase()) ||
+    (c.whatsapp || '').includes(q.replace(/\D/g,'') || q)
   );
   renderClientes(f);
 }

@@ -1038,6 +1038,25 @@ async function carregarPerfil() {
   if (!session) { window.location.href = 'login.html'; return; }
   const { data: perfil } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
   perfilUsuario = perfil;
+  // Sincroniza WhatsApp do cadastro (metadata) para o perfil e pede a quem
+  // entrou com Google / cadastros antigos sem telefone.
+  try {
+    const metaWhats = session.user.user_metadata?.whatsapp || '';
+    if (perfil && !perfil.whatsapp && metaWhats) {
+      await sb.from('profiles').update({ whatsapp: metaWhats }).eq('id', session.user.id);
+      perfil.whatsapp = metaWhats;
+    } else if (perfil && !perfil.whatsapp && !sessionStorage.getItem('whats-pedido')) {
+      sessionStorage.setItem('whats-pedido','1');
+      const tel = prompt('Informe seu WhatsApp com DDD para receber promoções e avisos (ex.: 51 99999-9999):');
+      const d = (tel || '').replace(/\D/g,'');
+      if (/^[1-9][0-9]9\d{8}$/.test(d) || /^[1-9][0-9][2-9]\d{7}$/.test(d)) {
+        const whats = '+55' + d;
+        await sb.from('profiles').update({ whatsapp: whats }).eq('id', session.user.id);
+        await sb.auth.updateUser({ data: { whatsapp: whats } });
+        perfil.whatsapp = whats;
+      }
+    }
+  } catch (e) { /* coluna whatsapp pode ainda não existir no Supabase */ }
   if (perfil) {
     const nome = perfil.nome || session.user.email;
     const iniciais = nome.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();

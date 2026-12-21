@@ -194,8 +194,9 @@ body{background:radial-gradient(800px 500px at 80% -10%,rgba(185,151,91,.5),tran
         <div class="field-error" id="err-cad-doc">Informe CPF ou CNPJ.</div>
       </div>
       <div class="form-row">
-        <label>WhatsApp</label>
-        <div class="input-wrap"><input type="tel" id="cad-whatsapp" placeholder="(51) 99999-9999" maxlength="15" oninput="maskPhone(this)" /></div>
+        <label>WhatsApp (obrigatório)</label>
+        <div class="input-wrap"><input type="tel" id="cad-whatsapp" placeholder="(51) 99999-9999" maxlength="15" autocomplete="tel" required oninput="maskPhone(this)" /></div>
+        <div class="field-error" id="err-cad-whatsapp">Informe um WhatsApp válido com DDD, ex.: (51) 99999-9999.</div>
       </div>
       <div class="form-row">
         <label>Senha</label>
@@ -369,6 +370,11 @@ async function getSessaoSegura() {
       }
     }
 
+    function whatsappValido(v) {
+      const d = v.replace(/\D/g,'');
+      return (d.length === 11 && /^[1-9][0-9]9\d{8}$/.test(d)) || (d.length === 10 && /^[1-9][0-9][2-9]\d{7}$/.test(d));
+    }
+
     async function handleCadastro() {
       const nome     = document.getElementById('cad-nome').value.trim();
       const email    = document.getElementById('cad-email').value.trim();
@@ -382,10 +388,11 @@ async function getSessaoSegura() {
       setError('cad-nome',    !nome);
       setError('cad-email',   !emailOk);
       setError('cad-doc',     doc.replace(/\D/g,'').length < 11);
+      setError('cad-whatsapp', !whatsappValido(whatsapp));
       setError('cad-senha',   senha.length < 8);
       setError('cad-confirma',senha !== confirma || !confirma);
 
-      if (!nome || !emailOk || doc.replace(/\D/g,'').length < 11 || senha.length < 8 || senha !== confirma) return;
+      if (!nome || !emailOk || doc.replace(/\D/g,'').length < 11 || !whatsappValido(whatsapp) || senha.length < 8 || senha !== confirma) return;
       if (!terms) { showToast('⚠️ Aceite os Termos de Uso', 'err'); return; }
 
       setLoading('btn-cadastro','spin-cad',true);
@@ -393,7 +400,7 @@ async function getSessaoSegura() {
         email,
         password: senha,
         options: {
-          data: { nome: nome + ' ' + document.getElementById('cad-sobrenome').value.trim(), cpf_cnpj: doc, whatsapp }
+          data: { nome: nome + ' ' + document.getElementById('cad-sobrenome').value.trim(), cpf_cnpj: doc, whatsapp: '+55' + whatsapp.replace(/\D/g,'') }
         }
       });
       setLoading('btn-cadastro','spin-cad',false);

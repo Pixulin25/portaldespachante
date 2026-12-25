@@ -2,7 +2,7 @@
  * ============================================================
  *  Portal Despachante — Webhook Mercado Pago
  *  Recebe notificações de pagamento e credita saldo automaticamente.
- *  Recargas de R$ 100+ aprovadas até 31/12/2026 ganham +10% de bónus
+ *  Recarga de R$ 50 aprovada até 31/12/2026 ganha R$ 10 de bónus
  *  (ver api/_bonus.js). Idempotente por mp_payment_id: a transação é
  *  registada primeiro como "processando" (reivindicação) e só depois o
  *  saldo é creditado e a transação marcada "aprovado"; notificações

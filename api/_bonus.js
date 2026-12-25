@@ -1,7 +1,7 @@
-// Bónus de Natal Portal Despachante: +10% de saldo em recargas de
-// R$ 100 ou mais aprovadas até 31/12/2026 (horário de Brasília, UTC-3).
-export const BONUS_MINIMO = 100;
-export const BONUS_PERCENTUAL = 0.1;
+// Bónus Portal Despachante: recarga de R$ 50 aprovada até 31/12/2026
+// ganha R$ 10 de saldo bónus (recarrega R$ 50, usa R$ 60), horário Brasília.
+export const BONUS_VALOR_RECARGA = 50;
+export const BONUS_VALOR = 10;
 // 31/12/2026 23:59:59 em Brasília = 01/01/2027 02:59:59 UTC.
 export const BONUS_FIM_UTC = Date.parse("2027-01-01T02:59:59.999Z");
 
@@ -20,11 +20,11 @@ export function calcularCreditoRecarga(valorPago, aprovadoEm = new Date()) {
   }
   const aprovadoMs = new Date(aprovadoEm).getTime();
   const elegivel =
-    valorCentavos >= centavos(BONUS_MINIMO) &&
+    valorCentavos === centavos(BONUS_VALOR_RECARGA) &&
     Number.isFinite(aprovadoMs) &&
     aprovadoMs <= BONUS_FIM_UTC;
   const bonusCentavos = elegivel
-    ? Math.round(valorCentavos * BONUS_PERCENTUAL)
+    ? centavos(BONUS_VALOR)
     : 0;
   return {
     valor: valorCentavos / 100,

@@ -413,7 +413,7 @@ tr:nth-child(even){background:var(--cream)!important}
     <!-- CRÉDITOS -->
     <div class="panel" id="panel-creditos">
       <h2>💳 Recarga de Saldo</h2>
-      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1.5rem;margin-top:-.8rem">Escolha o valor. Pagamento via PIX, cartão ou boleto pelo Mercado Pago. 🎄 <b>Bónus de Natal:</b> recarregue R$ 50 até 31/12/2026 e ganhe <b>R$ 10 de saldo bónus</b> (recarrega R$ 50, usa R$ 60).</p>
+      <p style="color:var(--gray);font-size:.85rem;margin-bottom:1.5rem;margin-top:-.8rem">Escolha o valor. Pagamento via PIX, cartão ou boleto pelo Mercado Pago. 🎉 <b>Bónus de Ano Novo:</b> recarregue R$ 50 até 31/01/2027 e ganhe <b>R$ 15 de saldo bónus</b> (recarrega R$ 50, usa R$ 65).</p>
       <div class="recarga-chips" id="recarga-chips">
         <button class="recarga-chip" onclick="iniciarPagamento(50)">R$ 50</button>
         <button class="recarga-chip" onclick="iniciarPagamento(100)">R$ 100</button>
@@ -944,7 +944,7 @@ function buildPacotes() {
     <div class="credit-pack ${p.destaque?'popular':''}" onclick="iniciarPagamento(${p.valor})">
       ${p.destaque ? '<div class="pack-badge">MAIS POPULAR</div>' : ''}
       <div class="pack-valor">${p.label}</div>
-      <div class="pack-sub">PIX · Cartão · Boleto${p.valor===50 ? '<br><b>+R$ 10 de bónus até 31/12 — usa R$ 60</b>' : ''}</div>
+      <div class="pack-sub">PIX · Cartão · Boleto${p.valor===50 ? '<br><b>+R$ 15 de bónus até 31/01 — usa R$ 65</b>' : ''}</div>
       <button class="btn-recarregar">Recarregar</button>
     </div>
   `).join('');
